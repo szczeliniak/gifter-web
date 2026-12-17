@@ -1,24 +1,16 @@
-# Screenshot Exact Match
+# Gifter
 
-Implement exactly the screenshot and nothing else
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/37ed9bfc-bfaf-4763-9464-7fd2a713d506).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Gifter is a client-rendered Vue 3 prototype for thoughtful gift planning. State is ephemeral; the DTOs, seed data, permissions, and mutation logic live in `src/lib/gifter.ts` so the mock API can later be replaced with a Vert.x HTTP REST client.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use Node.js and npm.
 
 ```sh
 git clone <this-repository-url>
 cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+Create a production build with `npm run build` and serve it locally with `npm run preview`.
