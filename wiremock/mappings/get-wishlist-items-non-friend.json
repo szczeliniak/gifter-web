@@ -1,0 +1,15 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items",
+    "queryParameters": {
+      "userId": {
+        "equalTo": "00000000-0000-4000-8000-000000000006"
+      }
+    }
+  },
+  "response": {
+    "status": 403
+  }
+}

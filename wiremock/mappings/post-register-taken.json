@@ -1,0 +1,18 @@
+{
+  "priority": 4,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/auth/register",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.email",
+          "equalTo": "alex@example.com"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 409
+  }
+}

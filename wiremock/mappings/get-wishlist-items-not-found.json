@@ -1,0 +1,10 @@
+{
+  "priority": 6,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items"
+  },
+  "response": {
+    "status": 404
+  }
+}

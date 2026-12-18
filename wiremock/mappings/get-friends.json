@@ -1,0 +1,45 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/friends"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "friends": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "name": "Emma Wilson",
+          "color": "SAGE",
+          "bio": "Plant parent, slow mornings, and all things handmade.",
+          "capabilities": ["CAN_REMOVE"]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "name": "James Chen",
+          "color": "LAVENDER",
+          "bio": "Always looking for the next trail and the perfect brew.",
+          "capabilities": ["CAN_REMOVE"]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "name": "Sophie Miller",
+          "color": "PEACH",
+          "bio": "Making space for creativity, one little project at a time.",
+          "capabilities": ["CAN_REMOVE"]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "name": "Oliver Taylor",
+          "color": "BLUE",
+          "bio": "Music collector and enthusiastic home cook.",
+          "capabilities": ["CAN_REMOVE"]
+        }
+      ]
+    }
+  }
+}

@@ -14,6 +14,9 @@ dist-ssr
 
 .dev.vars
 
+# Agent working files
+.claude/PLAN.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

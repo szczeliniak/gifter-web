@@ -1,0 +1,35 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/auth/login",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.email",
+          "equalTo": "alex@example.com"
+        }
+      },
+      {
+        "matchesJsonPath": {
+          "expression": "$.password",
+          "equalTo": "gifter-demo"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJkZW1vIjp0cnVlLCJpc3MiOiJ3aXJlbW9jayIsImV4cCI6NDEwMjQ0NDgwMH0.d2lyZW1vY2stZGVtby1zaWduYXR1cmU",
+      "user": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Alex Morgan",
+        "color": "PEACH"
+      }
+    }
+  }
+}

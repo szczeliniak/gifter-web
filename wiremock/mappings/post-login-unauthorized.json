@@ -1,0 +1,10 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/auth/login"
+  },
+  "response": {
+    "status": 401
+  }
+}

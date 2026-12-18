@@ -1,0 +1,33 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/gifts"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "gifts": [
+        {
+          "id": "40000000-0000-4000-8000-000000000001",
+          "direction": "GIVEN",
+          "otherPersonName": "Sophie Miller",
+          "name": "A set of watercolor paints",
+          "description": "A pocket-sized set for creative adventures.",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000002",
+          "direction": "RECEIVED",
+          "otherPersonName": "Emma Wilson",
+          "name": "The little book of slow living",
+          "description": "A thoughtful read for quieter weekends.",
+          "date": "2026-11-24"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items/mine"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000010",
+          "name": "An everyday tote bag",
+          "description": "A sturdy canvas tote for books and groceries.",
+          "kind": "WISH",
+          "capabilities": ["CAN_EDIT", "CAN_DELETE"]
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000011",
+          "name": "A beautiful cookbook",
+          "description": "Seasonal recipes with plenty of vegetables.",
+          "kind": "WISH",
+          "capabilities": ["CAN_EDIT", "CAN_DELETE"]
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000012",
+          "name": "A little desk plant",
+          "description": "Something easy to care for that likes indirect light.",
+          "kind": "WISH",
+          "capabilities": ["CAN_EDIT", "CAN_DELETE"]
+        }
+      ],
+      "capabilities": ["CAN_ADD_WISH"]
+    }
+  }
+}
