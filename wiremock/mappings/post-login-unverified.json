@@ -1,0 +1,18 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/auth/login",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.email",
+          "equalTo": "new@example.com"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 403
+  }
+}

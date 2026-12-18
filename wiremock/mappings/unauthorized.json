@@ -1,0 +1,23 @@
+{
+  "priority": 1,
+  "request": {
+    "urlPathPattern": "/api/(dashboard|friends(/.*)?|gifts|reservations|users(/.*)?|wishlist-items(/.*)?)",
+    "headers": {
+      "Authorization": {
+        "or": [
+          {
+            "absent": true
+          },
+          {
+            "not": {
+              "equalTo": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJkZW1vIjp0cnVlLCJpc3MiOiJ3aXJlbW9jayIsImV4cCI6NDEwMjQ0NDgwMH0.d2lyZW1vY2stZGVtby1zaWduYXR1cmU"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 401
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items",
+    "queryParameters": {
+      "userId": {
+        "equalTo": "00000000-0000-4000-8000-000000000002"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "owner": {
+        "name": "Emma Wilson",
+        "color": "SAGE",
+        "bio": "Plant parent, slow mornings, and all things handmade.",
+        "receivedCount": 4,
+        "givenCount": 6
+      },
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000001",
+          "name": "A handmade ceramic mug",
+          "description": "Something a little wonky and full of character. Earthy colors are my favorite.",
+          "kind": "WISH",
+          "reserved": true,
+          "capabilities": []
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000002",
+          "name": "The Creative Act",
+          "description": "The book by Rick Rubin. I\u2019d love a hardcover copy for my bedside table.",
+          "kind": "WISH",
+          "reserved": false,
+          "capabilities": ["CAN_RESERVE"]
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000003",
+          "name": "A cozy linen throw",
+          "description": "For slow Sunday mornings on the sofa. Natural or olive would be lovely.",
+          "kind": "WISH",
+          "reserved": false,
+          "capabilities": ["CAN_RESERVE"]
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000004",
+          "name": "Pottery workshop",
+          "description": "She keeps talking about trying the pottery studio on Maple Street.",
+          "kind": "SUGGESTION",
+          "reserved": false,
+          "capabilities": ["CAN_EDIT", "CAN_DELETE", "CAN_RESERVE"]
+        }
+      ],
+      "capabilities": ["CAN_SUGGEST"]
+    }
+  }
+}

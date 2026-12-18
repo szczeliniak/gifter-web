@@ -1,0 +1,52 @@
+name: Check
+
+on:
+  push:
+    branches:
+      - "**"
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t gifter-web .
+      - name: Push to Docker Hub
+        if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            tags=("$GITHUB_REF_NAME" latest)
+          else
+            tags=(main)
+          fi
+          for tag in "${tags[@]}"; do
+            docker tag gifter-web "$DOCKERHUB_USERNAME/gifter-web:$tag"
+            docker push "$DOCKERHUB_USERNAME/gifter-web:$tag"
+          done

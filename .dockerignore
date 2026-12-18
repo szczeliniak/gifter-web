@@ -1,0 +1,9 @@
+.claude
+.git
+**/.DS_Store
+node_modules
+dist
+wiremock
+*.local
+.env*
+*.log

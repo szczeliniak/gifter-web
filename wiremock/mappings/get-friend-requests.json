@@ -1,0 +1,40 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/friends/requests"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "sent": [
+        {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "email": "noah@example.com",
+          "capabilities": ["CAN_CANCEL"]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "email": "ola@example.com",
+          "capabilities": ["CAN_CANCEL"]
+        }
+      ],
+      "received": [
+        {
+          "id": "00000000-0000-4000-8000-000000000103",
+          "user": {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "name": "Mia Davis",
+            "color": "LAVENDER",
+            "bio": "Books, baking, and beautiful little things."
+          },
+          "capabilities": ["CAN_ACCEPT", "CAN_DECLINE"]
+        }
+      ],
+      "capabilities": ["CAN_INVITE"]
+    }
+  }
+}

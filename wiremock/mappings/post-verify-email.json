@@ -1,0 +1,18 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/auth/verify-email",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.token",
+          "equalTo": "demo-verification-token"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 204
+  }
+}

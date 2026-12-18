@@ -1,0 +1,46 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items",
+    "queryParameters": {
+      "userId": {
+        "equalTo": "00000000-0000-4000-8000-000000000004"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "owner": {
+        "name": "Sophie Miller",
+        "color": "PEACH",
+        "bio": "Making space for creativity, one little project at a time.",
+        "receivedCount": 5,
+        "givenCount": 2
+      },
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000007",
+          "name": "Watercolor sketchbook",
+          "description": "Cold-pressed paper that can come on little adventures.",
+          "kind": "WISH",
+          "reserved": false,
+          "capabilities": ["CAN_RESERVE"]
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000008",
+          "name": "A set of beautiful pencils",
+          "description": "Soft graphite pencils for my sketching practice.",
+          "kind": "WISH",
+          "reserved": false,
+          "capabilities": ["CAN_RESERVE"]
+        }
+      ],
+      "capabilities": ["CAN_SUGGEST"]
+    }
+  }
+}

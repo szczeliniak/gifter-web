@@ -1,0 +1,36 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/reservations",
+    "queryParameters": {
+      "status": {
+        "equalTo": "CANCELLED"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "transformers": ["response-template"],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "reservations": [
+        {
+          "id": "30000000-0000-4000-8000-000000000005",
+          "wishlistItemId": "20000000-0000-4000-8000-000000000007",
+          "name": "Watercolor sketchbook",
+          "description": "Cold-pressed paper.",
+          "date": "{{now offset='-10 days' format='yyyy-MM-dd' timezone='Europe/Warsaw'}}",
+          "status": "CANCELLED",
+          "recipient": {
+            "name": "Sophie Miller",
+            "color": "PEACH"
+          },
+          "capabilities": []
+        }
+      ]
+    }
+  }
+}
