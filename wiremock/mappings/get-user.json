@@ -1,0 +1,19 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/users/00000000-0000-4000-8000-000000000001"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Alex Morgan",
+      "color": "PEACH",
+      "bio": ""
+    }
+  }
+}

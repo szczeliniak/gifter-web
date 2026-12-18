@@ -1,0 +1,49 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/reservations",
+    "queryParameters": {
+      "status": {
+        "equalTo": "EXPIRED"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "transformers": ["response-template"],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "reservations": [
+        {
+          "id": "30000000-0000-4000-8000-000000000002",
+          "wishlistItemId": "20000000-0000-4000-8000-000000000005",
+          "name": "Pour-over coffee set",
+          "description": "A V60 dripper and a little glass server for my morning ritual.",
+          "date": "{{now offset='-5 days' format='yyyy-MM-dd' timezone='Europe/Warsaw'}}",
+          "status": "EXPIRED",
+          "recipient": {
+            "name": "James Chen",
+            "color": "LAVENDER"
+          },
+          "capabilities": []
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000006",
+          "wishlistItemId": "20000000-0000-4000-8000-000000000008",
+          "name": "A set of beautiful pencils",
+          "description": "Soft graphite pencils for my sketching practice.",
+          "date": "{{now offset='-10 days' format='yyyy-MM-dd' timezone='Europe/Warsaw'}}",
+          "status": "EXPIRED",
+          "recipient": {
+            "name": "Sophie Miller",
+            "color": "PEACH"
+          },
+          "capabilities": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/wishlist-items",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.userId"
+      },
+      {
+        "matchesJsonPath": {
+          "expression": "$.name",
+          "matches": ".+"
+        }
+      },
+      {
+        "matchesJsonPath": {
+          "expression": "$.kind",
+          "equalTo": "WISH"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 201
+  }
+}

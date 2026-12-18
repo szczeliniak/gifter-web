@@ -1,0 +1,38 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/wishlist-items",
+    "queryParameters": {
+      "userId": {
+        "equalTo": "00000000-0000-4000-8000-000000000005"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "owner": {
+        "name": "Oliver Taylor",
+        "color": "BLUE",
+        "bio": "Music collector and enthusiastic home cook.",
+        "receivedCount": 0,
+        "givenCount": 1
+      },
+      "items": [
+        {
+          "id": "20000000-0000-4000-8000-000000000009",
+          "name": "A vinyl record sleeve set",
+          "description": "Protective sleeves for the favourites in my collection.",
+          "kind": "WISH",
+          "reserved": true,
+          "capabilities": []
+        }
+      ],
+      "capabilities": ["CAN_SUGGEST"]
+    }
+  }
+}
