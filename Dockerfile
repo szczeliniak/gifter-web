@@ -5,7 +5,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 # Only API_URL is substituted in the template; nginx's own variables stay as written.
 ENV NGINX_ENVSUBST_FILTER=API_URL
 COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
