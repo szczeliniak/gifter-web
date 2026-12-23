@@ -12,6 +12,11 @@ info:
 
     Every response carries an `X-Request-Id` header. A request may send its own value (letters, digits, `-`, `_`, `.`,
     up to 64 characters); any other value is replaced. Quote the id of a failed response when reporting a problem.
+
+    Email addresses may have non-ASCII letters in the domain (`jan@łódź.pl`); the client sends them as typed, without
+    surrounding spaces. The mails link to `/verify-email?token=…`, `/reset-password?token=…` and `/register` on the
+    origin of the app. A confirmed reservation disappears from `GET /reservations` under every filter and becomes a
+    gift in the history of both people.
 servers:
   - url: /api
     description: Same-origin API

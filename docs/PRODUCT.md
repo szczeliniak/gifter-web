@@ -1,6 +1,6 @@
 # Gifter product assumptions
 
-What the product is meant to do. Update this file when a decision changes. [API.md](API.md) says how
+What the product is meant to do. Update this file when a decision changes. [openapi.yaml](openapi.yaml) says how
 a backend delivers it.
 
 ## Purpose

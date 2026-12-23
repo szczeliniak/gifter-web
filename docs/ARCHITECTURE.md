@@ -1,0 +1,81 @@
+# Architecture
+
+## Project layout
+
+| Path                  | Contents                                                                 |
+| --------------------- | ------------------------------------------------------------------------ |
+| `src/views/`          | One component per route                                                  |
+| `src/layouts/`        | Shells: navigation for signed-in pages, story panel for guest pages      |
+| `src/components/`     | Shared UI: sidebar, buttons, cards, dialogs, loading and error states    |
+| `src/composables/`    | Session, date, async and mutation state, page logic                      |
+| `src/services/api.ts` | API client instance and `withFeedback`, which reports outcomes in toasts |
+| `src/lib/gifter/`     | HTTP client, DTOs and date helpers                                       |
+| `src/lib/validation/` | `zod/mini` rules of the forms and the schema adapter for VeeValidate     |
+| `src/lib/routes.ts`   | Route helpers, such as the link to a friend's wishlist                   |
+| `src/lib/storage.ts`  | `localStorage` access that tolerates blocked storage                     |
+| `src/lib/tones.ts`    | Tailwind classes of the pastel colours shared by avatars and icons       |
+| `src/lib/toast.ts`    | Toast message state and the element toasts are rendered in               |
+| `src/lib/icons.ts`    | Path data of the outline icons drawn by `AppIcon`                        |
+| `src/i18n/`           | English and Polish messages                                              |
+
+Views load data through `useAsyncResource`, which loads again when the `source` it is given changes and can `refresh` behind the data on screen, and show loading, error and retry through `ResourceState`. Lists that the backend pages (friends, received requests, wishlists, reservations, history) go through `usePagedResource`, which asks for 50 entries at a time: a `LoadMoreButton` under the list appends the next page, and a reload after a write fetches again every page that is on screen. Writes go through `useMutation`, which sends the request, reports the outcome in a toast, reloads the data on success and blocks a second submission while one is pending. The button that started a write shows a spinner and is blocked (`loading` on `AppButton`). Dialogs with a form use `FormDialog`, and every text field is wrapped in `FormField`, which carries the field styles and ties an error message to its control; a password being chosen uses `NewPasswordField`. Guest pages build their title and form with `AuthHeading` and `AuthForm`.
+
+## Forms
+
+Every form is checked by the app with VeeValidate and `zod/mini`, not by the browser: on submit, and then with every change of a field that has an error. A failed submit moves focus to the first such field, found by the `aria-invalid` that `v-bind="field"` sets. To add one:
+
+1. Describe the values with a schema built from the rules in `src/lib/validation/`, and pass it with the initial values to `useValidatedForm`. Import from `zod/mini`, which keeps the bundle small.
+2. Bind each control with `v-model` to `model(name)`, and give its `FormField` `:error="error(name)"` and `v-bind="field"`.
+3. Put the fields in `FormDialog` or `AuthForm` and handle their `submit` with `submitter(...)`, which gets the values as the schema returns them, e.g. trimmed.
+4. Report what only the backend can tell with `reject(name, key)`.
+
+The message of a rule is an i18n key, so a new rule needs its text in `en.json` and `pl.json`. A test that submits a form has to wait with `flushValidation()` from `src/lib/validation/testing.ts`, as VeeValidate checks a few milliseconds later.
+
+## Routing
+
+A route sets the tab title with `meta.title`, and the signed-in layout moves focus to the content when the page changes.
+
+The signed-in user's wishlist is at `/wishlist` and a friend's at `/users/{userId}/wishlist`; both use `WishlistView`.
+
+Routes carry `requiresAuth` or `guestOnly` in their `meta`. The router guard checks them on navigation and `App.vue` applies them when the session starts or ends while a page is open, so views never redirect on their own. A guest who opens a protected page, or whose session expires on one, returns to it after signing in: the address is kept in `?redirect=`. A sign-out keeps nothing, and it asks the backend to end the login (`POST /api/auth/logout`); when that request fails, the user is signed out in the app all the same. When another account takes over the session without a sign-out in between, the signed-in layout loads the page again. The dashboard and sign-in page load with the app; the other views load on demand. When the file of such a view cannot be downloaded, e.g. after a new deployment replaced it, the router loads the whole page at the requested address.
+
+## UI and styling
+
+Styling uses Tailwind utilities in the components. Theme colors, shadows, fonts and breakpoints are defined in `src/styles.css`: `max-md:` applies up to 760px, `max-lg:` up to 1100px and `xl:` from 1500px. Body text uses `text-2xs`, `text-xs`, `text-sm` and `text-md` (12 to 15px), which replace Tailwind's default text scale; one-off heading sizes are written inline.
+
+Colour pairs used for text keep a contrast of at least 4.5:1, and the edges of form controls 3:1.
+
+Messages shown next to a number have `.one` and `.many` forms in both languages, and Polish also `.few`; `plural(key, count)` picks one with `Intl.PluralRules`.
+
+## Mocks and the test account
+
+WireMock provides one test account and static sample data. A view loads its data again after a successful write, so with the static data the change does not show up. Reservations are filtered by the backend.
+
+### Test account
+
+Sign in with `alex@example.com` and `gifter-demo` (the account the mocks accept). Only one test account is available; there is no account selector. `POST /api/auth/login` returns Alex's profile and a demo JWT. The profile and token are saved in local storage. The HTTP client sends the token as `Authorization: Bearer <token>` with every protected request, and a `401` response ends the session. WireMock matches the fixed token; it does not cryptographically validate JWTs.
+
+### Registration and passwords
+
+- Registration at `/register` is mocked: it creates no account, and no mail is sent either. Registering `alex@example.com` gets the `409` of a taken address.
+- To try the verification, open `/verify-email?token=demo-verification-token`, the only token the mock accepts.
+- Signing in as `new@example.com` (any password) gets the `403` of an unverified account, and the sign-in page then offers to send the link again.
+- A forgotten password is requested at `/forgot-password`, linked from the sign-in page; no mail is sent and no password changes. To try the new password form, open `/reset-password?token=demo-reset-token`.
+
+### Friends and profile
+
+- Friend profiles are included in the `/api/friends` and `/api/friends/requests` responses. A friend's wishlist starts with their name, description and the number of gifts received and given.
+- A friend is removed with the button on their card, after a confirmation.
+- A sent invitation can be mailed again (`POST /api/friends/requests/{id}/resend`). The backend allows it once an hour; the app says so on `409`. The mock always accepts it.
+- The own profile is at `/profile`, reached through the name in the navigation; opening it loads `GET /api/users/{id}` and takes over a changed name and color.
+- The name, color and description can be edited there; after `PUT /api/users/{id}` the profile is loaded again. The mocks are static, so the saved change does not show up.
+- The password can be changed there too, which signs out; the mock accepts only `gifter-demo` as the current one.
+- The account can be deleted there after confirming with the password; with the mock the demo account stays.
+
+### Reservations and dates
+
+Reservation dates in the mocks are templated relative to the current day, so the sample data covers active, pending and expired reservations at any time. The date dialog starts at the date of the reservation, or at today when there is none or it has passed. Days are counted in the `Europe/Warsaw` time zone, wherever the browser is.
+
+### WireMock mappings
+
+WireMock request mappings and inline response bodies live in `wiremock/mappings/`. A protected request without the valid token gets `401`; an unmapped request with it gets `404`. Error mocks carry the body of the backend, `{"error": "<name of the status>"}`, and `WRONG_PASSWORD` mocks add its `code`. A `429` or `503` shows the wait from `Retry-After` in a toast, whichever operation was refused. The token is checked only by `unauthorized.json`, which has the highest priority, so the path of a new protected endpoint has to be covered by its pattern.
