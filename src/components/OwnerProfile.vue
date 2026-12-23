@@ -13,7 +13,13 @@ const counts = computed(() => [
 </script>
 
 <template>
-  <ProfileCard class="mb-[22px]" :name="owner.name" :color="owner.color" :bio="owner.bio">
+  <ProfileCard
+    class="mb-[22px]"
+    :name="owner.name"
+    :email="owner.email"
+    :color="owner.color"
+    :bio="owner.bio"
+  >
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs">
       <div v-for="count in counts" :key="count.label" class="flex gap-1.5">
         <dt class="text-muted-foreground">{{ count.label }}:</dt>

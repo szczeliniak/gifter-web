@@ -25,7 +25,13 @@ vi.mock("../services/api", () => ({
   withFeedback: <T>(request: Promise<T>) => request,
 }));
 
-const user = { id: "u1", name: "Mia Stone", color: "SAGE", bio: "" };
+const user = {
+  id: "u1",
+  name: "Mia Stone",
+  email: "mia.stone@example.com",
+  color: "SAGE",
+  bio: "",
+};
 const incoming = { id: "r1", user, capabilities: ["CAN_ACCEPT", "CAN_DECLINE"] };
 const sent = (capabilities: string[]) => ({
   id: "r2",
@@ -230,6 +236,12 @@ describe("FriendsView removing a friend", () => {
       .mockResolvedValueOnce({ friends: [friend], page: pageOf([friend]) })
       .mockResolvedValue({ friends: [], page: pageOf([]) });
     api.getFriendRequests.mockResolvedValue(lists());
+  });
+
+  it("hands the email of each friend to its row", async () => {
+    const view = await openFriends();
+
+    expect(view.getComponent(FriendRow).props("friend").email).toBe("mia.stone@example.com");
   });
 
   it("asks first, then removes and loads the lists again", async () => {

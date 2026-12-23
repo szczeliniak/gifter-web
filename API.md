@@ -124,7 +124,9 @@ login tokens issued before.
 
 ```json
 {
-  "friends": [{ "id": "…", "name": "…", "color": "SAGE", "bio": "…", "wishCount": 3 }],
+  "friends": [
+    { "id": "…", "name": "…", "email": "…", "color": "SAGE", "bio": "…", "wishCount": 3 }
+  ],
   "wishlistCount": 4,
   "reservationCount": 2
 }
@@ -161,7 +163,7 @@ Neither count may reveal secret suggestions to the person they are for.
 - A sent request holds only the invited `email`. It does not say whether the address has an account.
 - Once the invited person has an account with that address, the request shows up in their received
   requests.
-- `ListedFriend` is a `Friend` with `capabilities`: `["CAN_REMOVE"]` when the friendship may be ended.
+- `ListedFriend` is a `Friend` with `email` and `capabilities`: `["CAN_REMOVE"]` when the friendship may be ended.
 - Ending a friendship works for both sides. The reservations between the two are cancelled and their
   suggestions on each other's lists deleted. The gift history stays.
 - At most one request may be pending between two people, in either direction.
@@ -193,6 +195,7 @@ Another user's list (`?userId=…`):
 {
   "owner": {
     "name": "…",
+    "email": "…",
     "color": "SAGE",
     "bio": "…",
     "receivedCount": 4,

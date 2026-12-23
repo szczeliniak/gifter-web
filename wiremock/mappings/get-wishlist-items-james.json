@@ -17,6 +17,7 @@
     "jsonBody": {
       "owner": {
         "name": "James Chen",
+        "email": "james.chen@example.com",
         "color": "LAVENDER",
         "bio": "Always looking for the next trail and the perfect brew.",
         "receivedCount": 2,

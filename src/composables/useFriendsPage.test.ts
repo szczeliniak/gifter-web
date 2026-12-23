@@ -17,7 +17,13 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../services/api", () => ({ api: mocks.api, withFeedback: mocks.withFeedback }));
 
-const user = { id: "u1", name: "Mia Stone", color: "SAGE" as const, bio: "" };
+const user = {
+  id: "u1",
+  name: "Mia Stone",
+  email: "mia.stone@example.com",
+  color: "SAGE" as const,
+  bio: "",
+};
 const request = { id: "r1", user, capabilities: ["CAN_ACCEPT" as const] };
 
 async function open() {

@@ -17,6 +17,7 @@
     "jsonBody": {
       "owner": {
         "name": "Oliver Taylor",
+        "email": "oliver.taylor@example.com",
         "color": "BLUE",
         "bio": "Music collector and enthusiastic home cook.",
         "receivedCount": 0,

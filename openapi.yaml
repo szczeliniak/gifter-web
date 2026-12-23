@@ -423,6 +423,7 @@ paths:
                           {
                             id: 2f6b8d34-91c4-4e0a-b7d2-5a3e1c9d0f47,
                             name: Bartek,
+                            email: bartek@example.com,
                             color: BLUE,
                             bio: "",
                             capabilities: [CAN_REMOVE],
@@ -430,6 +431,7 @@ paths:
                           {
                             id: c1d5e7a9-3b24-4f68-8e0d-6a7b9c2d4e13,
                             name: Ola,
+                            email: ola@example.com,
                             color: PEACH,
                             bio: "Cyclist.",
                             capabilities: [CAN_REMOVE],
@@ -683,7 +685,14 @@ paths:
                   value:
                     {
                       owner:
-                        { name: Ola, color: PEACH, bio: Cyclist., receivedCount: 3, givenCount: 5 },
+                        {
+                          name: Ola,
+                          email: ola@example.com,
+                          color: PEACH,
+                          bio: Cyclist.,
+                          receivedCount: 3,
+                          givenCount: 5,
+                        },
                       items:
                         [
                           {
@@ -1086,6 +1095,7 @@ paths:
                           {
                             id: 5e8a1b42-0c3d-4f97-a6e1-9d2b7c4f1a30,
                             name: Ola,
+                            email: ola@example.com,
                             color: PEACH,
                             bio: Cyclist.,
                             wishCount: 4,
@@ -1302,8 +1312,9 @@ components:
       allOf:
         - $ref: "#/components/schemas/Friend"
         - type: object
-          required: [wishCount]
+          required: [email, wishCount]
           properties:
+            email: { type: string }
             wishCount: { type: integer, minimum: 0 }
     PageInfo:
       type: object
@@ -1347,8 +1358,9 @@ components:
       allOf:
         - $ref: "#/components/schemas/Friend"
         - type: object
-          required: [capabilities]
+          required: [email, capabilities]
           properties:
+            email: { type: string }
             capabilities:
               type: array
               items: { $ref: "#/components/schemas/FriendCapability" }
@@ -1412,9 +1424,10 @@ components:
             reserved: { type: boolean }
     WishlistOwner:
       type: object
-      required: [name, color, bio, receivedCount, givenCount]
+      required: [name, email, color, bio, receivedCount, givenCount]
       properties:
         name: { type: string }
+        email: { type: string }
         color: { $ref: "#/components/schemas/Color" }
         bio: { type: string }
         receivedCount: { type: integer, minimum: 0 }

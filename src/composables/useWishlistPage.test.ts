@@ -54,7 +54,7 @@ beforeEach(() => {
     capabilities: ["CAN_ADD_WISH"],
   });
   mocks.api.getWishlist.mockResolvedValue({
-    owner: { name: "Mia" },
+    owner: { name: "Mia", email: "mia@example.com" },
     items: [wish],
     page: pageOf([wish]),
     capabilities: ["CAN_SUGGEST"],

@@ -37,7 +37,14 @@ const wish = {
   capabilities: ["CAN_EDIT" as const, "CAN_DELETE" as const, "CAN_RESERVE" as const],
 };
 
-const owner = { name: "Mia", color: "SAGE", bio: "", receivedCount: 4, givenCount: 6 };
+const owner = {
+  name: "Mia",
+  email: "mia@example.com",
+  color: "SAGE",
+  bio: "",
+  receivedCount: 4,
+  givenCount: 6,
+};
 
 async function openWishlist(userId = "me") {
   mocks.params = { userId };
@@ -178,6 +185,7 @@ describe("WishlistView owner", () => {
     const view = await openWishlist("friend");
 
     expect(view.findAll("dd").map((value) => value.text())).toEqual(["4", "6"]);
+    expect(view.text()).toContain("mia@example.com");
     expect(mocks.api.getWishlist).toHaveBeenCalledExactlyOnceWith(
       "friend",
       expect.any(AbortSignal),

@@ -12,7 +12,14 @@ vi.mock("../composables/useSession", () => ({
   useSession: () => ({ currentUser: { value: { id: "me", name: "Alex Kim" } } }),
 }));
 
-const mia = { id: "u2", name: "Mia", color: "SAGE", bio: "Plants", wishCount: 2 };
+const mia = {
+  id: "u2",
+  name: "Mia",
+  email: "mia@example.com",
+  color: "SAGE",
+  bio: "Plants",
+  wishCount: 2,
+};
 const mountView = async () => {
   const view = mount(DashboardView, {
     global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
@@ -38,6 +45,7 @@ describe("DashboardView", () => {
     expect(view.get("h1").text()).toContain("Alex");
     expect(view.get("h1").text()).not.toContain("Kim");
     expect(view.text()).toContain("Mia");
+    expect(view.text()).toContain("mia@example.com");
     expect(view.findAll("strong").map((value) => value.text())).toEqual(["1", "4", "1"]);
     const cards = view.findAllComponents(StatCard).map((card) => card.props());
     expect(cards.map(({ to, label }) => [to, label])).toEqual([

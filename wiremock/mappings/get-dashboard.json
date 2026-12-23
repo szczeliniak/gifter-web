@@ -14,6 +14,7 @@
         {
           "id": "00000000-0000-4000-8000-000000000002",
           "name": "Emma Wilson",
+          "email": "emma.wilson@example.com",
           "color": "SAGE",
           "bio": "Plant parent, slow mornings, and all things handmade.",
           "wishCount": 3
@@ -21,6 +22,7 @@
         {
           "id": "00000000-0000-4000-8000-000000000003",
           "name": "James Chen",
+          "email": "james.chen@example.com",
           "color": "LAVENDER",
           "bio": "Always looking for the next trail and the perfect brew.",
           "wishCount": 2
@@ -28,6 +30,7 @@
         {
           "id": "00000000-0000-4000-8000-000000000004",
           "name": "Sophie Miller",
+          "email": "sophie.miller@example.com",
           "color": "PEACH",
           "bio": "Making space for creativity, one little project at a time.",
           "wishCount": 2
@@ -35,6 +38,7 @@
         {
           "id": "00000000-0000-4000-8000-000000000005",
           "name": "Oliver Taylor",
+          "email": "oliver.taylor@example.com",
           "color": "BLUE",
           "bio": "Music collector and enthusiastic home cook.",
           "wishCount": 1

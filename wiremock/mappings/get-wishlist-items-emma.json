@@ -17,6 +17,7 @@
     "jsonBody": {
       "owner": {
         "name": "Emma Wilson",
+        "email": "emma.wilson@example.com",
         "color": "SAGE",
         "bio": "Plant parent, slow mornings, and all things handmade.",
         "receivedCount": 4,

@@ -6,6 +6,7 @@ import FriendCard from "./FriendCard.vue";
 const friend = {
   id: "u1",
   name: "Mia Kowal",
+  email: "mia.kowal@example.com",
   color: "SAGE",
   bio: "Loves plants, tea",
   wishCount: 3,
@@ -21,13 +22,14 @@ const mountCard = (id = friend.id) =>
   });
 
 describe("FriendCard", () => {
-  it("links to the friend's wishlist and shows the whole bio", () => {
+  it("links to the friend's wishlist and shows the email and the whole bio", () => {
     const card = mountCard();
 
     expect(JSON.parse(card.attributes("data-to") ?? "null")).toEqual({
       name: "user-wishlist",
       params: { userId: "u1" },
     });
+    expect(card.text()).toContain("mia.kowal@example.com");
     expect(card.text()).toContain("Loves plants, tea");
   });
 

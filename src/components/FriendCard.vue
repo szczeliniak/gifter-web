@@ -44,6 +44,7 @@ const doodle = computed(() => {
         size="large"
       />
       <h3 class="text-sm tracking-[-0.25px] max-md:text-xs">{{ friend.name }}</h3>
+      <span class="mt-1 block truncate text-2xs text-muted-foreground">{{ friend.email }}</span>
       <span class="mt-[5px] block h-[22px] truncate text-2xs text-muted-foreground">
         {{ friend.bio }}
       </span>

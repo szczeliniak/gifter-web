@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import type { Friend } from "../lib/gifter";
+import type { ListedFriend } from "../lib/gifter";
 import { wishlistRoute } from "../lib/routes";
 import { useI18n } from "../i18n";
 import AppCard from "./AppCard.vue";
 import TextLink from "./TextLink.vue";
 import UserAvatar from "./UserAvatar.vue";
 
-defineProps<{ friend: Friend }>();
+defineProps<{ friend: ListedFriend }>();
 const { t } = useI18n();
 </script>
 
@@ -21,6 +21,7 @@ const { t } = useI18n();
       <UserAvatar :name="friend.name" :color="friend.color" size="large" />
       <div class="min-w-0">
         <h3 class="wrap-anywhere">{{ friend.name }}</h3>
+        <p class="mt-1 text-xs wrap-anywhere">{{ friend.email }}</p>
         <p class="mt-1.5 mb-3 text-xs">{{ friend.bio }}</p>
         <TextLink>{{ t("friends.explore") }}</TextLink>
       </div>

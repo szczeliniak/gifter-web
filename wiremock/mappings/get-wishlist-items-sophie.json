@@ -17,6 +17,7 @@
     "jsonBody": {
       "owner": {
         "name": "Sophie Miller",
+        "email": "sophie.miller@example.com",
         "color": "PEACH",
         "bio": "Making space for creativity, one little project at a time.",
         "receivedCount": 5,

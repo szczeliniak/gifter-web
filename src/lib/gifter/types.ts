@@ -74,6 +74,7 @@ export type FriendRequestReceived = {
 export type ListedFriend = {
   id: string;
   name: string;
+  email: string;
   color: Color;
   bio: string;
   capabilities: FriendCapability[];
@@ -115,6 +116,7 @@ export type ReservationsResponse = {
 export type DashboardFriend = {
   id: string;
   name: string;
+  email: string;
   color: Color;
   bio: string;
   wishCount: number;
@@ -163,6 +165,7 @@ export type CreateWishlistItemRequest = {
 
 export type WishlistOwner = {
   name: string;
+  email: string;
   color: Color;
   bio: string;
   receivedCount: number;
