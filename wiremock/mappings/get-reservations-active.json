@@ -43,7 +43,12 @@
           },
           "capabilities": ["CAN_CHANGE_DATE", "CAN_CANCEL", "CAN_CONFIRM"]
         }
-      ]
+      ],
+      "page": {
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      }
     }
   }
 }

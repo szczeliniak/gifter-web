@@ -33,6 +33,11 @@
           "capabilities": ["CAN_EDIT", "CAN_DELETE"]
         }
       ],
+      "page": {
+        "total": 3,
+        "limit": 50,
+        "offset": 0
+      },
       "capabilities": ["CAN_ADD_WISH"]
     }
   }

@@ -13,6 +13,7 @@ import type {
   MyWishlistResponse,
   UserProfile,
   UpdateUserRequest,
+  PageParams,
 } from "./types";
 
 const baseUrl = "/api";
@@ -21,11 +22,42 @@ export function isAbortError(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
+export type ErrorCode = "WRONG_PASSWORD";
+
 export class HttpError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly code?: ErrorCode,
+    readonly retryAfter?: number,
+  ) {
     super(`HTTP request failed with status ${status}`);
     this.name = "HttpError";
   }
+}
+
+async function readErrorCode(response: Response): Promise<ErrorCode | undefined> {
+  try {
+    const body = (await response.json()) as { code?: unknown };
+    return body.code === "WRONG_PASSWORD" ? body.code : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readRetryAfter(response: Response): number | undefined {
+  const seconds = Number(response.headers.get("Retry-After"));
+  return Number.isInteger(seconds) && seconds > 0 ? seconds : undefined;
+}
+
+function pageQuery({ limit, offset }: PageParams = {}) {
+  const parts: string[] = [];
+  if (limit !== undefined) parts.push(`limit=${limit}`);
+  if (offset !== undefined) parts.push(`offset=${offset}`);
+  return parts;
+}
+
+function withQuery(resource: string, parts: string[]) {
+  return parts.length ? `${resource}?${parts.join("&")}` : resource;
 }
 
 export const rejectedTokenStatuses = [400, 404, 410] as const;
@@ -61,7 +93,9 @@ async function send(
     init.body = JSON.stringify(body);
   }
   const response = await fetch(`${baseUrl}/${resource}`, init);
-  if (!response.ok) throw new HttpError(response.status);
+  if (!response.ok) {
+    throw new HttpError(response.status, await readErrorCode(response), readRetryAfter(response));
+  }
   return response;
 }
 
@@ -90,6 +124,10 @@ export class HttpGifterClient {
     const result = (await response.json()) as Partial<LoginResponse>;
     if (!result.token || !result.user) throw new Error("Invalid login response payload");
     return { token: result.token, user: result.user };
+  }
+
+  async logout() {
+    await this.request("POST", "auth/logout");
   }
 
   async register(input: RegisterRequest) {
@@ -132,16 +170,16 @@ export class HttpGifterClient {
     return this.get<DashboardResponse>("dashboard", signal);
   }
 
-  getFriends(signal?: AbortSignal) {
-    return this.get<FriendsResponse>("friends", signal);
+  getFriends(signal?: AbortSignal, page?: PageParams) {
+    return this.get<FriendsResponse>(withQuery("friends", pageQuery(page)), signal);
   }
 
   async removeFriend(userId: string) {
     await this.request("DELETE", `friends/${id(userId)}`);
   }
 
-  getFriendRequests(signal?: AbortSignal) {
-    return this.get<FriendRequestsResponse>("friends/requests", signal);
+  getFriendRequests(signal?: AbortSignal, page?: PageParams) {
+    return this.get<FriendRequestsResponse>(withQuery("friends/requests", pageQuery(page)), signal);
   }
 
   async createFriendRequest(email: string) {
@@ -152,24 +190,34 @@ export class HttpGifterClient {
     await this.request("PUT", `friends/requests/${id(requestId)}`);
   }
 
+  async resendFriendRequest(requestId: string) {
+    await this.request("POST", `friends/requests/${id(requestId)}/resend`);
+  }
+
   async deleteFriendRequest(requestId: string) {
     await this.request("DELETE", `friends/requests/${id(requestId)}`);
   }
 
-  getGifts(signal?: AbortSignal) {
-    return this.get<GiftsResponse>("gifts", signal);
+  getGifts(signal?: AbortSignal, page?: PageParams) {
+    return this.get<GiftsResponse>(withQuery("gifts", pageQuery(page)), signal);
   }
 
-  getReservations(filter: ReservationFilter, signal?: AbortSignal) {
-    return this.get<ReservationsResponse>(`reservations?status=${filter}`, signal);
+  getReservations(filter: ReservationFilter, signal?: AbortSignal, page?: PageParams) {
+    return this.get<ReservationsResponse>(
+      withQuery("reservations", [`status=${filter}`, ...pageQuery(page)]),
+      signal,
+    );
   }
 
-  getMyWishlist(signal?: AbortSignal) {
-    return this.get<MyWishlistResponse>("wishlist-items/mine", signal);
+  getMyWishlist(signal?: AbortSignal, page?: PageParams) {
+    return this.get<MyWishlistResponse>(withQuery("wishlist-items/mine", pageQuery(page)), signal);
   }
 
-  getWishlist(userId: string, signal?: AbortSignal) {
-    return this.get<WishlistItemsResponse>(`wishlist-items?userId=${id(userId)}`, signal);
+  getWishlist(userId: string, signal?: AbortSignal, page?: PageParams) {
+    return this.get<WishlistItemsResponse>(
+      withQuery("wishlist-items", [`userId=${id(userId)}`, ...pageQuery(page)]),
+      signal,
+    );
   }
 
   async createWishlistItem(input: CreateWishlistItemRequest) {

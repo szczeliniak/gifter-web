@@ -39,7 +39,12 @@
           "bio": "Music collector and enthusiastic home cook.",
           "capabilities": ["CAN_REMOVE"]
         }
-      ]
+      ],
+      "page": {
+        "total": 4,
+        "limit": 50,
+        "offset": 0
+      }
     }
   }
 }

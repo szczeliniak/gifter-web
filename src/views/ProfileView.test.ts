@@ -155,7 +155,7 @@ describe("ProfileView password change", () => {
   });
 
   it("keeps the dialog and the session when the current password is wrong", async () => {
-    mocks.changePassword.mockRejectedValueOnce(new HttpError(400));
+    mocks.changePassword.mockRejectedValueOnce(new HttpError(400, "WRONG_PASSWORD"));
 
     const view = await submitPassword();
 
@@ -163,6 +163,19 @@ describe("ProfileView password change", () => {
     expect(currentUser.value).not.toBeNull();
     expect(mocks.showSuccess).not.toHaveBeenCalled();
     expect(mocks.changePassword).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a 400 without the code like any other failure", async () => {
+    mocks.changePassword.mockRejectedValueOnce(new HttpError(400));
+
+    const view = await submitPassword();
+
+    expect(view.find('[role="alert"]').exists()).toBe(false);
+    expect(currentUser.value).not.toBeNull();
+    expect(mocks.withFeedback.mock.calls.map((call) => call.slice(1))).toContainEqual([
+      "toast.changePasswordError",
+      undefined,
+    ]);
   });
 
   it("reports any other failure and stays signed in", async () => {
@@ -205,7 +218,7 @@ describe("ProfileView account deletion", () => {
   });
 
   it("keeps the account and the session when the password is wrong", async () => {
-    mocks.deleteAccount.mockRejectedValueOnce(new HttpError(400));
+    mocks.deleteAccount.mockRejectedValueOnce(new HttpError(400, "WRONG_PASSWORD"));
 
     const view = await submitDeletion();
 

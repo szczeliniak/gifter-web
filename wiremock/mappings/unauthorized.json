@@ -1,7 +1,7 @@
 {
   "priority": 1,
   "request": {
-    "urlPathPattern": "/api/(dashboard|friends(/.*)?|gifts|reservations|users(/.*)?|wishlist-items(/.*)?)",
+    "urlPathPattern": "/api/(auth/logout|dashboard|friends(/.*)?|gifts|reservations|users(/.*)?|wishlist-items(/.*)?)",
     "headers": {
       "Authorization": {
         "or": [
@@ -18,6 +18,12 @@
     }
   },
   "response": {
-    "status": 401
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "Unauthorized"
+    }
   }
 }

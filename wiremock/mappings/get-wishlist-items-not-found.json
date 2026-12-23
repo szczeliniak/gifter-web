@@ -5,6 +5,12 @@
     "urlPath": "/api/wishlist-items"
   },
   "response": {
-    "status": 404
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": "Not Found"
+    }
   }
 }

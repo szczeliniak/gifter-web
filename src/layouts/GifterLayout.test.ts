@@ -5,7 +5,7 @@ import AppSidebar from "../components/AppSidebar.vue";
 import GifterLayout from "./GifterLayout.vue";
 
 const mocks = vi.hoisted(() => ({
-  signOut: vi.fn(),
+  signOutAndRevoke: vi.fn(),
   route: { path: "/" },
   currentUser: { value: null } as { value: { id: string } | null },
 }));
@@ -17,8 +17,9 @@ vi.mock("vue-router", async (original) => {
 vi.mock("../composables/useSession", async () => {
   const { shallowRef } = await import("vue");
   mocks.currentUser = shallowRef(null);
-  return { useSession: () => ({ currentUser: mocks.currentUser, signOut: mocks.signOut }) };
+  return { useSession: () => ({ currentUser: mocks.currentUser }) };
 });
+vi.mock("../services/api", () => ({ signOutAndRevoke: mocks.signOutAndRevoke }));
 
 const mountLayout = () =>
   mount(GifterLayout, {
@@ -44,7 +45,7 @@ describe("GifterLayout", () => {
 
     await layout.get('[aria-label="Sign out"]').trigger("click");
 
-    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+    expect(mocks.signOutAndRevoke).toHaveBeenCalledTimes(1);
   });
 
   it("lets the keyboard skip the navigation", async () => {

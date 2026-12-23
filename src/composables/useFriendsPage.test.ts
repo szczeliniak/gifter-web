@@ -2,6 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { effectScope } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useFriendsPage } from "./useFriendsPage";
+import { pageOf } from "../lib/gifter/testing";
 
 const mocks = vi.hoisted(() => ({
   api: {
@@ -28,9 +29,10 @@ async function open() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.api.getFriends.mockResolvedValue({ friends: [user] });
+  mocks.api.getFriends.mockResolvedValue({ friends: [user], page: pageOf([user]) });
   mocks.api.getFriendRequests.mockResolvedValue({
     received: [request],
+    page: pageOf([request]),
     sent: [],
     capabilities: ["CAN_INVITE"],
   });
@@ -44,8 +46,14 @@ describe("useFriendsPage", () => {
     expect(page.incoming.value).toEqual([request]);
     expect(page.outgoing.value).toEqual([]);
     expect(page.capabilities.value).toEqual(["CAN_INVITE"]);
-    expect(mocks.api.getFriends).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
-    expect(mocks.api.getFriendRequests).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+    expect(mocks.api.getFriends).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal), {
+      limit: 50,
+      offset: 0,
+    });
+    expect(mocks.api.getFriendRequests).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal), {
+      limit: 50,
+      offset: 0,
+    });
     scope.stop();
   });
 

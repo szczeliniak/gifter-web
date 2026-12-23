@@ -221,6 +221,106 @@ describe("HttpGifterClient", () => {
   });
 });
 
+describe("HttpGifterClient paging and new operations", () => {
+  const headers = { Authorization: "Bearer secret" };
+
+  it("adds limit and offset to every list", async () => {
+    fetchMock.mockImplementation(async () => json({}));
+    const client = new HttpGifterClient(() => "secret");
+    const page = { limit: 20, offset: 40 };
+
+    await client.getFriends(undefined, page);
+    await client.getFriendRequests(undefined, page);
+    await client.getMyWishlist(undefined, page);
+    await client.getWishlist("u 2", undefined, page);
+    await client.getReservations("ACTIVE", undefined, page);
+    await client.getGifts(undefined, page);
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/friends?limit=20&offset=40",
+      "/api/friends/requests?limit=20&offset=40",
+      "/api/wishlist-items/mine?limit=20&offset=40",
+      "/api/wishlist-items?userId=u%202&limit=20&offset=40",
+      "/api/reservations?status=ACTIVE&limit=20&offset=40",
+      "/api/gifts?limit=20&offset=40",
+    ]);
+  });
+
+  it("sends only the paging parameters that are given", async () => {
+    fetchMock.mockImplementation(async () => json({}));
+    const client = new HttpGifterClient(() => "secret");
+
+    await client.getFriends(undefined, { offset: 50 });
+    await client.getGifts(undefined, { limit: 10 });
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/friends?offset=50",
+      "/api/gifts?limit=10",
+    ]);
+  });
+
+  it("signs out with the token of the session", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await new HttpGifterClient(() => "secret").logout();
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/auth/logout", {
+      method: "POST",
+      headers,
+    });
+  });
+
+  it("sends the invitation of a request again", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await new HttpGifterClient(() => "secret").resendFriendRequest("r 1");
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/friends/requests/r%201/resend", {
+      method: "POST",
+      headers,
+    });
+  });
+
+  it("keeps the code of a wrong password", async () => {
+    fetchMock.mockResolvedValue(json({ error: "Bad Request", code: "WRONG_PASSWORD" }, 400));
+
+    await expect(
+      new HttpGifterClient(() => "secret").changePassword("u1", "old", "new-password"),
+    ).rejects.toEqual(new HttpError(400, "WRONG_PASSWORD"));
+  });
+
+  it("has no code for an error without one or with an unknown one", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ error: "Bad Request" }, 400))
+      .mockResolvedValueOnce(json({ error: "Bad Request", code: "OTHER" }, 400));
+    const client = new HttpGifterClient(() => "secret");
+
+    for (let i = 0; i < 2; i++) {
+      const error = await client.deleteAccount("u1", "pw").catch((e: unknown) => e);
+      expect(error).toMatchObject({ status: 400, code: undefined });
+    }
+  });
+
+  it("keeps Retry-After of 429 and 503, and ignores a value that is not seconds", async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response("{}", { status: 429, headers: { "Retry-After": "30" } }))
+      .mockResolvedValueOnce(
+        new Response("{}", { status: 503, headers: { "Retry-After": "soon" } }),
+      )
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }));
+    const client = new HttpGifterClient(() => "secret");
+
+    const errors = [];
+    for (let i = 0; i < 3; i++) errors.push(await client.getDashboard().catch((e: unknown) => e));
+
+    expect(errors).toMatchObject([
+      { status: 429, retryAfter: 30 },
+      { status: 503, retryAfter: undefined },
+      { status: 503, retryAfter: undefined },
+    ]);
+  });
+});
+
 describe("expectStatus", () => {
   it("passes the result of a successful request through", async () => {
     await expect(expectStatus(Promise.resolve("done"), [409], null)).resolves.toBe("done");

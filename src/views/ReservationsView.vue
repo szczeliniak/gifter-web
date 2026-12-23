@@ -9,11 +9,15 @@ import ConfirmDialog from "../components/ConfirmDialog.vue";
 import HandoverDateDialog from "../components/HandoverDateDialog.vue";
 import ResourceState from "../components/ResourceState.vue";
 import AppButton from "../components/AppButton.vue";
+import LoadMoreButton from "../components/LoadMoreButton.vue";
 
 const { t } = useI18n();
 const {
   statusFilter,
   items,
+  hasMore,
+  loadMore,
+  loadingMore,
   loading,
   failed: loadFailed,
   reload,
@@ -44,6 +48,7 @@ const {
         @confirm="modal = { type: 'confirm', item }"
       />
     </div>
+    <LoadMoreButton v-if="hasMore" :loading="loadingMore" @click="loadMore" />
     <EmptyState
       v-if="!items.length"
       :title="t('reservations.emptyTitle')"

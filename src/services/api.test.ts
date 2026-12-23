@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "../lib/gifter";
-import { withFeedback } from "./api";
+import { api, signOutAndRevoke, withFeedback } from "./api";
 
 const mocks = vi.hoisted(() => ({
   signedIn: { value: true },
+  signOut: vi.fn(),
   expireSession: vi.fn(),
   showSuccess: vi.fn(),
   showError: vi.fn(),
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../composables/useSession", () => ({
   useSession: () => ({
     signedIn: mocks.signedIn,
+    signOut: mocks.signOut,
     expireSession: mocks.expireSession,
     getToken: () => null,
   }),
@@ -45,6 +47,26 @@ describe("withFeedback", () => {
     expect(mocks.expireSession).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [429, 30, "Too many attempts. Please try again in 30 s."],
+    [429, 61, "Too many attempts. Please try again in 2 min."],
+    [429, 3600, "Too many attempts. Please try again in 1 h."],
+    [429, 3601, "Too many attempts. Please try again in 2 h."],
+    [429, undefined, "Too many attempts. Please try again later."],
+    [503, 5, "The service is busy. Please try again in 5 s."],
+    [503, undefined, "The service is busy. Please try again in a moment."],
+  ])(
+    "explains %i with a wait of %s s instead of the error of the operation",
+    async (status, wait, message) => {
+      const error = new HttpError(status, undefined, wait);
+
+      await expect(withFeedback(Promise.reject(error), "toast.friendsError")).rejects.toBe(error);
+
+      expect(mocks.showError).toHaveBeenCalledExactlyOnceWith(message);
+      expect(mocks.expireSession).not.toHaveBeenCalled();
+    },
+  );
+
   it("stays silent about a cancelled request and rethrows it", async () => {
     const error = new DOMException("", "AbortError");
 
@@ -77,5 +99,31 @@ describe("withFeedback", () => {
 
     expect(mocks.expireSession).not.toHaveBeenCalled();
     expect(mocks.showError).toHaveBeenCalledExactlyOnceWith("Could not sign in. Please try again.");
+  });
+});
+
+describe("signOutAndRevoke", () => {
+  it("asks the server to end the login before the local session goes", async () => {
+    const order: string[] = [];
+    const logout = vi.spyOn(api, "logout").mockImplementation(async () => {
+      order.push("logout");
+    });
+    mocks.signOut.mockImplementation(() => order.push("signOut"));
+
+    signOutAndRevoke();
+
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(["logout", "signOut"]);
+  });
+
+  it("signs out locally even when the server cannot be reached", async () => {
+    vi.spyOn(api, "logout").mockRejectedValue(new Error("offline"));
+
+    signOutAndRevoke();
+    await Promise.resolve();
+
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+    expect(mocks.showError).not.toHaveBeenCalled();
   });
 });

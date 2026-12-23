@@ -59,6 +59,7 @@ Sign in with `alex@example.com` and `gifter-demo` (the account the mocks accept)
 
 - Friend profiles are included in the `/api/friends` and `/api/friends/requests` responses. A friend's wishlist starts with their name, description and the number of gifts received and given.
 - A friend is removed with the button on their card, after a confirmation.
+- A sent invitation can be mailed again (`POST /api/friends/requests/{id}/resend`). The backend allows it once an hour; the app says so on `409`. The mock always accepts it.
 - The own profile is at `/profile`, reached through the name in the navigation; opening it loads `GET /api/users/{id}` and takes over a changed name and color.
 - The name, color and description can be edited there; after `PUT /api/users/{id}` the profile is loaded again. The mocks are static, so the saved change does not show up.
 - The password can be changed there too, which signs out; the mock accepts only `gifter-demo` as the current one.
@@ -78,7 +79,7 @@ Reservation dates in the mocks are templated relative to the current day, so the
 
 ## Mocks
 
-WireMock request mappings and inline response bodies live in `wiremock/mappings/`. A protected request without the valid token gets `401`; an unmapped request with it gets `404`. The token is checked only by `unauthorized.json`, which has the highest priority, so the path of a new protected endpoint has to be covered by its pattern.
+WireMock request mappings and inline response bodies live in `wiremock/mappings/`. A protected request without the valid token gets `401`; an unmapped request with it gets `404`. Error mocks carry the body of the backend, `{"error": "<name of the status>"}`, and `WRONG_PASSWORD` mocks add its `code`. A `429` or `503` shows the wait from `Retry-After` in a toast, whichever operation was refused. The token is checked only by `unauthorized.json`, which has the highest priority, so the path of a new protected endpoint has to be covered by its pattern.
 
 ## Scripts
 
@@ -148,7 +149,7 @@ Dependabot (`.github/dependabot.yml`) looks every week for updates of the npm pa
 | `src/lib/icons.ts`    | Path data of the outline icons drawn by `AppIcon`                        |
 | `src/i18n/`           | English and Polish messages                                              |
 
-Views load data through `useAsyncResource`, which loads again when the `source` it is given changes and can `refresh` behind the data on screen, and show loading, error and retry through `ResourceState`. Writes go through `useMutation`, which sends the request, reports the outcome in a toast, reloads the data on success and blocks a second submission while one is pending. The button that started a write shows a spinner and is blocked (`loading` on `AppButton`). Dialogs with a form use `FormDialog`, and every text field is wrapped in `FormField`, which carries the field styles and ties an error message to its control; a password being chosen uses `NewPasswordField`. Guest pages build their title and form with `AuthHeading` and `AuthForm`.
+Views load data through `useAsyncResource`, which loads again when the `source` it is given changes and can `refresh` behind the data on screen, and show loading, error and retry through `ResourceState`. Lists that the backend pages (friends, received requests, wishlists, reservations, history) go through `usePagedResource`, which asks for 50 entries at a time: a `LoadMoreButton` under the list appends the next page, and a reload after a write fetches again every page that is on screen. Writes go through `useMutation`, which sends the request, reports the outcome in a toast, reloads the data on success and blocks a second submission while one is pending. The button that started a write shows a spinner and is blocked (`loading` on `AppButton`). Dialogs with a form use `FormDialog`, and every text field is wrapped in `FormField`, which carries the field styles and ties an error message to its control; a password being chosen uses `NewPasswordField`. Guest pages build their title and form with `AuthHeading` and `AuthForm`.
 
 ## Forms
 
@@ -167,7 +168,7 @@ A route sets the tab title with `meta.title`, and the signed-in layout moves foc
 
 The signed-in user's wishlist is at `/wishlist` and a friend's at `/users/{userId}/wishlist`; both use `WishlistView`.
 
-Routes carry `requiresAuth` or `guestOnly` in their `meta`. The router guard checks them on navigation and `App.vue` applies them when the session starts or ends while a page is open, so views never redirect on their own. A guest who opens a protected page, or whose session expires on one, returns to it after signing in: the address is kept in `?redirect=`. A sign-out keeps nothing. When another account takes over the session without a sign-out in between, the signed-in layout loads the page again. The dashboard and sign-in page load with the app; the other views load on demand. When the file of such a view cannot be downloaded, e.g. after a new deployment replaced it, the router loads the whole page at the requested address.
+Routes carry `requiresAuth` or `guestOnly` in their `meta`. The router guard checks them on navigation and `App.vue` applies them when the session starts or ends while a page is open, so views never redirect on their own. A guest who opens a protected page, or whose session expires on one, returns to it after signing in: the address is kept in `?redirect=`. A sign-out keeps nothing, and it asks the backend to end the login (`POST /api/auth/logout`); when that request fails, the user is signed out in the app all the same. When another account takes over the session without a sign-out in between, the signed-in layout loads the page again. The dashboard and sign-in page load with the app; the other views load on demand. When the file of such a view cannot be downloaded, e.g. after a new deployment replaced it, the router loads the whole page at the requested address.
 
 ## UI and styling
 

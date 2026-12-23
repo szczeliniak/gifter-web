@@ -7,7 +7,7 @@ import type {
   WishlistItemsResponse,
 } from "../lib/gifter";
 import { api } from "../services/api";
-import { useAsyncResource } from "./useAsyncResource";
+import { mergeList, usePagedResource } from "./usePagedResource";
 import { useModalMutation } from "./useModalMutation";
 import { useSession } from "./useSession";
 
@@ -31,12 +31,22 @@ export function useWishlistPage() {
     failed,
     reload,
     refresh,
-  } = useAsyncResource(
-    (signal, id: string): Promise<MyWishlistResponse | WishlistItemsResponse> =>
-      id === currentUserId.value ? api.getMyWishlist(signal) : api.getWishlist(id, signal),
-    { source: () => ownerId.value, clearOnChange: true, errorKey: "toast.wishlistError" },
+    loadMore,
+    loadingMore,
+  } = usePagedResource(
+    (signal, id: string, paging): Promise<MyWishlistResponse | WishlistItemsResponse> =>
+      id === currentUserId.value
+        ? api.getMyWishlist(signal, paging)
+        : api.getWishlist(id, signal, paging),
+    {
+      source: () => ownerId.value,
+      clearOnChange: true,
+      errorKey: "toast.wishlistError",
+      merge: mergeList("items"),
+    },
   );
   const items = computed(() => page.value?.items ?? []);
+  const hasMore = computed(() => items.value.length < (page.value?.page.total ?? 0));
   const owner = computed(() =>
     page.value && "owner" in page.value ? page.value.owner : undefined,
   );
@@ -84,6 +94,9 @@ export function useWishlistPage() {
     items,
     capabilities,
     own,
+    hasMore,
+    loadMore,
+    loadingMore,
     loading,
     failed,
     reload,

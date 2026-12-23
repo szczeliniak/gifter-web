@@ -2,13 +2,14 @@
 import { nextTick, ref, watch } from "vue";
 import { RouterView, useRoute } from "vue-router";
 import { useSession } from "../composables/useSession";
+import { signOutAndRevoke } from "../services/api";
 import { useI18n } from "../i18n";
 import AppSidebar from "../components/AppSidebar.vue";
 import IconButton from "../components/IconButton.vue";
 import LanguageSwitcher from "../components/LanguageSwitcher.vue";
 import AppIcon from "../components/AppIcon.vue";
 
-const { currentUser, signOut } = useSession();
+const { currentUser } = useSession();
 const { t } = useI18n();
 const route = useRoute();
 const content = ref<HTMLElement | null>(null);
@@ -53,7 +54,7 @@ watch(
           <IconButton
             class="size-10 items-center justify-center p-0! max-md:p-[5px]!"
             :aria-label="t('common.signOut')"
-            @click="signOut"
+            @click="signOutAndRevoke"
           >
             <AppIcon name="signOut" class="text-[18px]" />
           </IconButton>

@@ -3,6 +3,7 @@ import { effectScope } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Reservation } from "../lib/gifter";
 import { useReservationsPage } from "./useReservationsPage";
+import { pageOf } from "../lib/gifter/testing";
 
 const api = vi.hoisted(() => ({
   getReservations: vi.fn(),
@@ -38,7 +39,10 @@ async function open() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.getReservations.mockResolvedValue({ reservations: [reservation, pending, expired] });
+  api.getReservations.mockResolvedValue({
+    reservations: [reservation, pending, expired],
+    page: pageOf([reservation, pending, expired]),
+  });
 });
 
 describe("useReservationsPage", () => {
@@ -46,7 +50,7 @@ describe("useReservationsPage", () => {
     const { page, ids, scope } = await open();
     expect(ids()).toEqual(["r1", "r2", "r3"]);
 
-    api.getReservations.mockResolvedValue({ reservations: [expired] });
+    api.getReservations.mockResolvedValue({ reservations: [expired], page: pageOf([expired]) });
     page.statusFilter.value = "ACTIVE";
     await flushPromises();
     expect(ids()).toEqual(["r3"]);
@@ -54,9 +58,9 @@ describe("useReservationsPage", () => {
     page.statusFilter.value = "EXPIRED";
     await flushPromises();
     expect(api.getReservations.mock.calls).toEqual([
-      ["ALL", expect.any(AbortSignal)],
-      ["ACTIVE", expect.any(AbortSignal)],
-      ["EXPIRED", expect.any(AbortSignal)],
+      ["ALL", expect.any(AbortSignal), { limit: 50, offset: 0 }],
+      ["ACTIVE", expect.any(AbortSignal), { limit: 50, offset: 0 }],
+      ["EXPIRED", expect.any(AbortSignal), { limit: 50, offset: 0 }],
     ]);
     scope.stop();
   });
@@ -67,6 +71,7 @@ describe("useReservationsPage", () => {
     expect(page.confirmation.value).toBeNull();
     api.getReservations.mockResolvedValue({
       reservations: [{ ...reservation, date: "2030-01-02" }],
+      page: pageOf([{ ...reservation, date: "2030-01-02" }]),
     });
 
     await page.saveDate("2030-01-02");
@@ -85,13 +90,16 @@ describe("useReservationsPage", () => {
   it("confirms and cancels reservations after asking and reloads each time", async () => {
     const { page, ids, scope } = await open();
 
-    api.getReservations.mockResolvedValueOnce({ reservations: [reservation, expired] });
+    api.getReservations.mockResolvedValueOnce({
+      reservations: [reservation, expired],
+      page: pageOf([reservation, expired]),
+    });
     page.modal.value = { type: "confirm", item: pending };
     expect(page.confirmation.value?.danger).toBe(false);
     await page.submitAction();
     expect(ids()).toEqual(["r1", "r3"]);
 
-    api.getReservations.mockResolvedValueOnce({ reservations: [expired] });
+    api.getReservations.mockResolvedValueOnce({ reservations: [expired], page: pageOf([expired]) });
     page.modal.value = { type: "cancel", item: reservation };
     expect(page.confirmation.value?.danger).toBe(true);
     await page.submitAction();

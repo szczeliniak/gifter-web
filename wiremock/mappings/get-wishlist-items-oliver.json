@@ -32,6 +32,11 @@
           "capabilities": []
         }
       ],
+      "page": {
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      },
       "capabilities": ["CAN_SUGGEST"]
     }
   }

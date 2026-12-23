@@ -75,7 +75,7 @@ describe("useProfilePage", () => {
   });
 
   it("keeps the session on a wrong password, until the dialog is opened again", async () => {
-    mocks.api.deleteAccount.mockRejectedValueOnce(new HttpError(400));
+    mocks.api.deleteAccount.mockRejectedValueOnce(new HttpError(400, "WRONG_PASSWORD"));
     const page = await open();
 
     await page.deleteAccount("wrong");
@@ -89,5 +89,20 @@ describe("useProfilePage", () => {
 
     expect(page.wrongPassword.value).toBe(false);
     expect(page.modal.value).toBe("delete");
+  });
+
+  it("reports a 400 without the code as a failure, not as a wrong password", async () => {
+    mocks.api.deleteAccount.mockRejectedValueOnce(new HttpError(400));
+    const page = await open();
+
+    await page.deleteAccount("any password");
+
+    expect(page.wrongPassword.value).toBe(false);
+    expect(mocks.signOut).not.toHaveBeenCalled();
+    expect(mocks.showSuccess).not.toHaveBeenCalled();
+    expect(mocks.withFeedback.mock.calls.map((call) => call.slice(1))).toContainEqual([
+      "toast.deleteAccountError",
+      undefined,
+    ]);
   });
 });

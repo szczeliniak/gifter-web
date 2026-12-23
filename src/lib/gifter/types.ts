@@ -11,6 +11,17 @@ export type FriendCapability = "CAN_REMOVE";
 export type WishlistCapability = "CAN_ADD_WISH" | "CAN_SUGGEST";
 export type WishlistItemCapability = "CAN_EDIT" | "CAN_DELETE" | "CAN_RESERVE";
 
+export type PageInfo = {
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type PageParams = {
+  limit?: number;
+  offset?: number;
+};
+
 export type User = {
   id: string;
   name: string;
@@ -70,11 +81,13 @@ export type ListedFriend = {
 
 export type FriendsResponse = {
   friends: ListedFriend[];
+  page: PageInfo;
 };
 
 export type FriendRequestsResponse = {
   sent: FriendRequestSent[];
   received: FriendRequestReceived[];
+  page: PageInfo;
   capabilities: FriendRequestsCapability[];
 };
 
@@ -96,6 +109,7 @@ export type Reservation = {
 
 export type ReservationsResponse = {
   reservations: Reservation[];
+  page: PageInfo;
 };
 
 export type DashboardFriend = {
@@ -131,6 +145,7 @@ export type MyWishlistItem = {
 
 export type MyWishlistResponse = {
   items: MyWishlistItem[];
+  page: PageInfo;
   capabilities: WishlistCapability[];
 };
 
@@ -157,6 +172,7 @@ export type WishlistOwner = {
 export type WishlistItemsResponse = {
   owner: WishlistOwner;
   items: WishlistItem[];
+  page: PageInfo;
   capabilities: WishlistCapability[];
 };
 
@@ -171,4 +187,5 @@ export type Gift = {
 
 export type GiftsResponse = {
   gifts: Gift[];
+  page: PageInfo;
 };

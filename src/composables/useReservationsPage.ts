@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import type { Reservation, ReservationFilter } from "../lib/gifter";
 import { api } from "../services/api";
-import { useAsyncResource } from "./useAsyncResource";
+import { mergeList, usePagedResource } from "./usePagedResource";
 import { useModalMutation } from "./useModalMutation";
 
 export type ReservationModal = { type: "date" | "confirm" | "cancel"; item: Reservation };
@@ -33,11 +33,18 @@ export function useReservationsPage() {
     failed,
     reload,
     refresh,
-  } = useAsyncResource((signal, filter: ReservationFilter) => api.getReservations(filter, signal), {
-    source: () => statusFilter.value,
-    errorKey: "toast.reservationsError",
-  });
+    loadMore,
+    loadingMore,
+  } = usePagedResource(
+    (signal, filter: ReservationFilter, page) => api.getReservations(filter, signal, page),
+    {
+      source: () => statusFilter.value,
+      errorKey: "toast.reservationsError",
+      merge: mergeList("reservations"),
+    },
+  );
   const items = computed(() => reservationsData.value?.reservations ?? []);
+  const hasMore = computed(() => items.value.length < (reservationsData.value?.page.total ?? 0));
   const { modal, busy, mutate } = useModalMutation<ReservationModal>(refresh);
   const confirmation = computed(() => {
     if (!modal.value || modal.value.type === "date") return null;
@@ -68,6 +75,9 @@ export function useReservationsPage() {
   return {
     statusFilter,
     items,
+    hasMore,
+    loadMore,
+    loadingMore,
     loading,
     failed,
     reload,

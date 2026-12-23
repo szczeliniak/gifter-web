@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { type GiftsResponse } from "../lib/gifter";
-import { useAsyncResource } from "../composables/useAsyncResource";
+import { mergeList, usePagedResource } from "../composables/usePagedResource";
 import { api } from "../services/api";
 import PageHeader from "../components/PageHeader.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -10,6 +10,7 @@ import ResourceState from "../components/ResourceState.vue";
 import SectionHeading from "../components/SectionHeading.vue";
 import GiftCard from "../components/GiftCard.vue";
 import AppIcon from "../components/AppIcon.vue";
+import LoadMoreButton from "../components/LoadMoreButton.vue";
 
 const { t } = useI18n();
 const {
@@ -17,9 +18,13 @@ const {
   loading,
   failed: loadFailed,
   reload,
-} = useAsyncResource<GiftsResponse>((signal) => api.getGifts(signal), {
+  loadMore,
+  loadingMore,
+} = usePagedResource<GiftsResponse>((signal, _source, page) => api.getGifts(signal, page), {
   errorKey: "toast.historyError",
+  merge: mergeList("gifts"),
 });
+const hasMore = computed(() => (data.value?.gifts.length ?? 0) < (data.value?.page.total ?? 0));
 const sections = computed(() =>
   (["RECEIVED", "GIVEN"] as const).map((kind) => ({
     kind,
@@ -52,5 +57,6 @@ const sections = computed(() =>
         />
       </section>
     </div>
+    <LoadMoreButton v-if="hasMore" :loading="loadingMore" @click="loadMore" />
   </ResourceState>
 </template>

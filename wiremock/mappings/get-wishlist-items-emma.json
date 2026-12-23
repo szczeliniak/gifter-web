@@ -34,7 +34,7 @@
         {
           "id": "20000000-0000-4000-8000-000000000002",
           "name": "The Creative Act",
-          "description": "The book by Rick Rubin. I\u2019d love a hardcover copy for my bedside table.",
+          "description": "The book by Rick Rubin. I’d love a hardcover copy for my bedside table.",
           "kind": "WISH",
           "reserved": false,
           "capabilities": ["CAN_RESERVE"]
@@ -56,6 +56,11 @@
           "capabilities": ["CAN_EDIT", "CAN_DELETE", "CAN_RESERVE"]
         }
       ],
+      "page": {
+        "total": 4,
+        "limit": 50,
+        "offset": 0
+      },
       "capabilities": ["CAN_SUGGEST"]
     }
   }

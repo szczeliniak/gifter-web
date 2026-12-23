@@ -1,8 +1,10 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HttpError } from "../lib/gifter";
 import { flushValidation } from "../lib/validation/testing";
 import FriendsView from "./FriendsView.vue";
 import FriendRow from "../components/FriendRow.vue";
+import { pageOf } from "../lib/gifter/testing";
 
 const api = vi.hoisted(() => ({
   getFriends: vi.fn(),
@@ -10,7 +12,13 @@ const api = vi.hoisted(() => ({
   createFriendRequest: vi.fn(),
   acceptFriendRequest: vi.fn(),
   deleteFriendRequest: vi.fn(),
+  resendFriendRequest: vi.fn(),
   removeFriend: vi.fn(),
+}));
+const toast = vi.hoisted(() => ({ showSuccess: vi.fn(), showError: vi.fn() }));
+vi.mock("../lib/toast", async (original) => ({
+  ...(await original<typeof import("../lib/toast")>()),
+  ...toast,
 }));
 vi.mock("../services/api", () => ({
   api,
@@ -27,6 +35,7 @@ const sent = (capabilities: string[]) => ({
 const lists = (sent: object[] = [], received: object[] = [], capabilities = ["CAN_INVITE"]) => ({
   sent,
   received,
+  page: pageOf(received),
   capabilities,
 });
 const openFriends = async () => {
@@ -51,7 +60,9 @@ describe("FriendsView answering a request", () => {
     ["Accept", api.acceptFriendRequest, api.deleteFriendRequest, [{ ...user, capabilities: [] }]],
     ["Decline", api.deleteFriendRequest, api.acceptFriendRequest, []],
   ])("loads the lists again after %s", async (label, request, other, friends) => {
-    api.getFriends.mockResolvedValueOnce({ friends: [] }).mockResolvedValue({ friends });
+    api.getFriends
+      .mockResolvedValueOnce({ friends: [], page: pageOf([]) })
+      .mockResolvedValue({ friends, page: pageOf(friends) });
     api.getFriendRequests.mockResolvedValueOnce(lists([], [incoming])).mockResolvedValue(lists());
     const view = await openFriends();
 
@@ -68,7 +79,7 @@ describe("FriendsView answering a request", () => {
 
 describe("FriendsView invitation", () => {
   it("sends the trimmed address, closes and starts empty next time", async () => {
-    api.getFriends.mockResolvedValue({ friends: [] });
+    api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
     api.getFriendRequests.mockResolvedValueOnce(lists()).mockResolvedValue(lists([sent([])]));
     const view = await openFriends();
 
@@ -95,7 +106,7 @@ describe("FriendsView capabilities", () => {
   ])(
     "offers only what the list %j and the request %j allow",
     async (listed, requested, expected) => {
-      api.getFriends.mockResolvedValue({ friends: [] });
+      api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
       api.getFriendRequests.mockResolvedValue(
         lists([], [{ ...incoming, capabilities: requested }], listed),
       );
@@ -103,13 +114,16 @@ describe("FriendsView capabilities", () => {
       const view = await openFriends();
 
       expect(view.findAll("button").map((button) => button.text())).toEqual(expected);
-      expect(api.getFriendRequests).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+      expect(api.getFriendRequests).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal), {
+        limit: 50,
+        offset: 0,
+      });
     },
   );
 
   describe("FriendsView sent request", () => {
     it("cancels it and loads the lists again", async () => {
-      api.getFriends.mockResolvedValue({ friends: [] });
+      api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
       api.getFriendRequests
         .mockResolvedValueOnce(lists([sent(["CAN_CANCEL"])]))
         .mockResolvedValue(lists());
@@ -123,21 +137,76 @@ describe("FriendsView capabilities", () => {
     });
 
     it("offers nothing the request does not allow", async () => {
-      api.getFriends.mockResolvedValue({ friends: [] });
+      api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
       api.getFriendRequests.mockResolvedValue(lists([sent([])], [], []));
 
       const view = await openFriends();
 
       expect(view.text()).toContain("mia@example.com");
-      expect(view.findAll("button")).toHaveLength(0);
+      expect(view.findAll("button").map((button) => button.text())).toEqual(["Resend invitation"]);
       expect(api.getFriendRequests).toHaveBeenCalledTimes(1);
+    });
+
+    describe("resending", () => {
+      const openSent = async () => {
+        api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
+        api.getFriendRequests.mockResolvedValue(lists([sent(["CAN_CANCEL"])]));
+        return openFriends();
+      };
+
+      it("sends the invitation again and keeps the lists", async () => {
+        const view = await openSent();
+
+        await press(view, "Resend invitation");
+
+        expect(api.resendFriendRequest).toHaveBeenCalledExactlyOnceWith("r2");
+        expect(toast.showSuccess).toHaveBeenCalledExactlyOnceWith("Invitation sent again");
+        expect(toast.showError).not.toHaveBeenCalled();
+        expect(api.getFriendRequests).toHaveBeenCalledTimes(1);
+      });
+
+      it("says so when the invitation went out less than an hour ago", async () => {
+        api.resendFriendRequest.mockRejectedValueOnce(new HttpError(409));
+        const view = await openSent();
+
+        await press(view, "Resend invitation");
+
+        expect(toast.showError).toHaveBeenCalledExactlyOnceWith(
+          "The invitation was sent less than an hour ago. Try again later.",
+        );
+        expect(toast.showSuccess).not.toHaveBeenCalled();
+        expect(api.getFriendRequests).toHaveBeenCalledTimes(1);
+      });
+
+      it("loads the lists again when the request is gone", async () => {
+        api.resendFriendRequest.mockRejectedValueOnce(new HttpError(404));
+        const view = await openSent();
+
+        await press(view, "Resend invitation");
+
+        expect(toast.showError).toHaveBeenCalledExactlyOnceWith(
+          "This invitation no longer exists.",
+        );
+        expect(api.getFriendRequests).toHaveBeenCalledTimes(2);
+      });
+
+      it("leaves the failure of any other status to the generic error", async () => {
+        api.resendFriendRequest.mockRejectedValueOnce(new HttpError(429));
+        const view = await openSent();
+
+        await press(view, "Resend invitation");
+
+        expect(toast.showError).not.toHaveBeenCalled();
+        expect(toast.showSuccess).not.toHaveBeenCalled();
+        expect(api.getFriendRequests).toHaveBeenCalledTimes(1);
+      });
     });
   });
 
   describe("FriendsView pending write", () => {
     it("marks only the button that started it", async () => {
       const other = { id: "r3", user: { ...user, id: "u2" }, capabilities: ["CAN_ACCEPT"] };
-      api.getFriends.mockResolvedValue({ friends: [] });
+      api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
       api.getFriendRequests.mockResolvedValue(lists([], [incoming, other]));
       api.acceptFriendRequest.mockReturnValue(new Promise(() => {}));
       const view = await openFriends();
@@ -157,7 +226,9 @@ describe("FriendsView removing a friend", () => {
   const remove = 'button[aria-label="Remove Mia Stone from friends"]';
 
   beforeEach(() => {
-    api.getFriends.mockResolvedValueOnce({ friends: [friend] }).mockResolvedValue({ friends: [] });
+    api.getFriends
+      .mockResolvedValueOnce({ friends: [friend], page: pageOf([friend]) })
+      .mockResolvedValue({ friends: [], page: pageOf([]) });
     api.getFriendRequests.mockResolvedValue(lists());
   });
 
@@ -190,7 +261,10 @@ describe("FriendsView removing a friend", () => {
 
 describe("FriendsView friend without the capability", () => {
   it("offers no removal", async () => {
-    api.getFriends.mockResolvedValue({ friends: [{ ...user, capabilities: [] }] });
+    api.getFriends.mockResolvedValue({
+      friends: [{ ...user, capabilities: [] }],
+      page: pageOf([{ ...user, capabilities: [] }]),
+    });
     api.getFriendRequests.mockResolvedValue(lists([], [], []));
 
     const view = await openFriends();
@@ -198,5 +272,45 @@ describe("FriendsView friend without the capability", () => {
     expect(view.findAllComponents(FriendRow)).toHaveLength(1);
     expect(view.findAll("button")).toHaveLength(0);
     expect(api.getFriends).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FriendsView paging", () => {
+  it("loads the next page of the friends, and of the requests only when they have more", async () => {
+    const second = { ...user, id: "u2", name: "Zed Long", capabilities: [] };
+    const first = { ...user, capabilities: [] };
+    api.getFriends
+      .mockResolvedValueOnce({ friends: [first], page: { total: 2, limit: 50, offset: 0 } })
+      .mockResolvedValueOnce({ friends: [second], page: { total: 2, limit: 50, offset: 50 } });
+    api.getFriendRequests.mockResolvedValue(lists());
+    const view = await openFriends();
+    expect(view.findAllComponents(FriendRow)).toHaveLength(1);
+    expect(view.findAll("button").filter((b) => b.text() === "Load more")).toHaveLength(1);
+
+    await press(view, "Load more");
+
+    expect(view.findAllComponents(FriendRow)).toHaveLength(2);
+    expect(view.findAllComponents(FriendRow).map((row) => row.props("friend").name)).toEqual([
+      "Mia Stone",
+      "Zed Long",
+    ]);
+    expect(view.findAll("button").filter((b) => b.text() === "Load more")).toHaveLength(0);
+    expect(api.getFriends).toHaveBeenLastCalledWith(expect.any(AbortSignal), {
+      limit: 50,
+      offset: 50,
+    });
+    expect(api.getFriendRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), {
+      limit: 50,
+      offset: 50,
+    });
+  });
+
+  it("offers no more when the page holds everything", async () => {
+    api.getFriends.mockResolvedValue({ friends: [], page: pageOf([]) });
+    api.getFriendRequests.mockResolvedValue(lists());
+
+    const view = await openFriends();
+
+    expect(view.text()).not.toContain("Load more");
   });
 });

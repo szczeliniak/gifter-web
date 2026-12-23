@@ -1,6 +1,6 @@
 import { shallowRef } from "vue";
 import { t, type MessageKey } from "../i18n";
-import { expectStatus, type UpdateUserRequest } from "../lib/gifter";
+import { HttpError, type UpdateUserRequest } from "../lib/gifter";
 import { showSuccess } from "../lib/toast";
 import { api } from "../services/api";
 import { useAsyncResource } from "./useAsyncResource";
@@ -50,9 +50,15 @@ export function useProfilePage() {
   ) {
     wrongPassword.value = false;
     return end({
-      request: () => {
-        const accepted = write().then(() => true);
-        return expectStatus(accepted, [400], false);
+      request: async () => {
+        try {
+          await write();
+          return true;
+        } catch (error) {
+          // Another 400 is a rule that the form missed, not a wrong password.
+          if (error instanceof HttpError && error.code === "WRONG_PASSWORD") return false;
+          throw error;
+        }
       },
       errorKey,
       onSuccess: (accepted) => {

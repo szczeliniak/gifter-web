@@ -34,6 +34,11 @@
           "capabilities": ["CAN_ACCEPT", "CAN_DECLINE"]
         }
       ],
+      "page": {
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      },
       "capabilities": ["CAN_INVITE"]
     }
   }

@@ -27,7 +27,12 @@
           "description": "A thoughtful read for quieter weekends.",
           "date": "2026-11-24"
         }
-      ]
+      ],
+      "page": {
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      }
     }
   }
 }

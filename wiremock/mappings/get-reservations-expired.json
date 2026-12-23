@@ -43,7 +43,12 @@
           },
           "capabilities": []
         }
-      ]
+      ],
+      "page": {
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      }
     }
   }
 }

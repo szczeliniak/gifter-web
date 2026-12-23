@@ -40,6 +40,11 @@
           "capabilities": ["CAN_RESERVE"]
         }
       ],
+      "page": {
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      },
       "capabilities": ["CAN_SUGGEST"]
     }
   }

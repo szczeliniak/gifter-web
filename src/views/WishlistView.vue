@@ -10,6 +10,7 @@ import ResourceState from "../components/ResourceState.vue";
 import AppButton from "../components/AppButton.vue";
 import WishlistItemCard from "../components/WishlistItemCard.vue";
 import OwnerProfile from "../components/OwnerProfile.vue";
+import LoadMoreButton from "../components/LoadMoreButton.vue";
 
 const { t } = useI18n();
 const {
@@ -17,6 +18,9 @@ const {
   items,
   capabilities,
   own,
+  hasMore,
+  loadMore,
+  loadingMore,
   loading,
   failed: loadFailed,
   reload,
@@ -65,6 +69,7 @@ const {
         @remove="modal = { type: 'delete', item }"
       />
     </div>
+    <LoadMoreButton v-if="hasMore" :loading="loadingMore" @click="loadMore" />
     <EmptyState
       v-if="!items.length"
       :title="t(own ? 'wishlist.emptyOwnTitle' : 'wishlist.emptyFriendTitle')"

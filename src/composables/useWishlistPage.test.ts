@@ -2,6 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { effectScope, nextTick } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useWishlistPage } from "./useWishlistPage";
+import { pageOf } from "../lib/gifter/testing";
 
 const mocks = vi.hoisted(() => ({
   route: { params: {} as Record<string, string> },
@@ -47,10 +48,15 @@ async function open(userId?: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.api.getMyWishlist.mockResolvedValue({ items: [wish], capabilities: ["CAN_ADD_WISH"] });
+  mocks.api.getMyWishlist.mockResolvedValue({
+    items: [wish],
+    page: pageOf([wish]),
+    capabilities: ["CAN_ADD_WISH"],
+  });
   mocks.api.getWishlist.mockResolvedValue({
     owner: { name: "Mia" },
     items: [wish],
+    page: pageOf([wish]),
     capabilities: ["CAN_SUGGEST"],
   });
 });
@@ -62,7 +68,10 @@ describe("useWishlistPage", () => {
     expect(page.own.value).toBe(true);
     expect(page.items.value).toEqual([wish]);
     expect(page.owner.value).toBeUndefined();
-    expect(mocks.api.getMyWishlist).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
+    expect(mocks.api.getMyWishlist).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal), {
+      limit: 50,
+      offset: 0,
+    });
     expect(mocks.api.getWishlist).not.toHaveBeenCalled();
     scope.stop();
   });
@@ -71,6 +80,7 @@ describe("useWishlistPage", () => {
     mocks.api.getWishlist.mockResolvedValue({
       owner: { name: "Mia" },
       items: [],
+      page: pageOf([]),
       capabilities: [],
     });
     const { page, scope } = await open("friend");
@@ -80,6 +90,10 @@ describe("useWishlistPage", () => {
     expect(mocks.api.getWishlist).toHaveBeenCalledExactlyOnceWith(
       "friend",
       expect.any(AbortSignal),
+      {
+        limit: 50,
+        offset: 0,
+      },
     );
     scope.stop();
   });
@@ -87,7 +101,11 @@ describe("useWishlistPage", () => {
   it("loads the list again after each write", async () => {
     const { page, scope } = await open("friend");
     const listed = (name: string) =>
-      mocks.api.getWishlist.mockResolvedValueOnce({ items: [{ ...wish, name }], capabilities: [] });
+      mocks.api.getWishlist.mockResolvedValueOnce({
+        items: [{ ...wish, name }],
+        page: pageOf([{ ...wish, name }]),
+        capabilities: [],
+      });
     const names = () => page.items.value.map((item) => item.name);
 
     listed("Plant");
@@ -117,7 +135,7 @@ describe("useWishlistPage", () => {
     expect(mocks.api.reserveWishlistItem).toHaveBeenCalledExactlyOnceWith("w1", "2026-03-05");
     expect(names()).toEqual(["Reserved"]);
 
-    mocks.api.getWishlist.mockResolvedValueOnce({ items: [], capabilities: [] });
+    mocks.api.getWishlist.mockResolvedValueOnce({ items: [], page: pageOf([]), capabilities: [] });
     page.modal.value = { type: "delete", item: wish };
     await page.deleteItem();
     expect(mocks.api.deleteWishlistItem).toHaveBeenCalledExactlyOnceWith("w1");
@@ -137,6 +155,7 @@ describe("useWishlistPage", () => {
 
     mocks.api.getWishlist.mockResolvedValue({
       items: [{ ...wish, id: "w9", name: "Mug" }],
+      page: pageOf([{ ...wish, id: "w9", name: "Mug" }]),
       capabilities: [],
     });
     mocks.route.params = { userId: "other" };
@@ -146,7 +165,10 @@ describe("useWishlistPage", () => {
     await pending;
 
     expect(page.items.value.map((item) => item.name)).toEqual(["Mug"]);
-    expect(mocks.api.getWishlist).toHaveBeenLastCalledWith("other", expect.any(AbortSignal));
+    expect(mocks.api.getWishlist).toHaveBeenLastCalledWith("other", expect.any(AbortSignal), {
+      limit: 50,
+      offset: 0,
+    });
     expect(mocks.api.deleteWishlistItem).toHaveBeenCalledExactlyOnceWith("w1");
     scope.stop();
   });
